@@ -1,0 +1,17 @@
+export const popularCities = [
+  { city: 'Mecca', country: 'SA', display: 'Mecca 🕋' },
+  { city: 'Medina', country: 'SA', display: 'Medina 🕌' },
+  { city: 'Karachi', country: 'PK', display: 'Karachi 🇵🇰' },
+  { city: 'Lahore', country: 'PK', display: 'Lahore 🇵🇰' },
+  { city: 'Islamabad', country: 'PK', display: 'Islamabad 🇵🇰' },
+  { city: 'Cairo', country: 'EG', display: 'Cairo 🇪🇬' },
+  { city: 'Istanbul', country: 'TR', display: 'Istanbul 🇹🇷' },
+  { city: 'Jakarta', country: 'ID', display: 'Jakarta 🇮🇩' },
+  { city: 'London', country: 'GB', display: 'London 🇬🇧' },
+  { city: 'Dubai', country: 'AE', display: 'Dubai 🇦🇪' },
+  { city: 'Kuala Lumpur', country: 'MY', display: 'Kuala Lumpur 🇲🇾' },
+  { city: 'Dhaka', country: 'BD', display: 'Dhaka 🇧🇩' },
+  { city: 'New York', country: 'US', display: 'New York 🇺🇸' },
+  { city: 'Toronto', country: 'CA', display: 'Toronto 🇨🇦' },
+  { city: 'Sydney', country: 'AU', display: 'Sydney 🇦🇺' },
+]
