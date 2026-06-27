@@ -12,6 +12,7 @@ import { useDarkMode } from './hooks/useDarkMode'
 import { useLocation } from './hooks/useLocation'
 import { usePrayerTimes } from './hooks/usePrayerTimes'
 import { useQibla } from './hooks/useQibla'
+import { useDeviceHeading } from './hooks/useDeviceHeading'
 import { getNextPrayer, parseTimeToDate } from './utils/timeUtils'
 import { isRamadan } from './utils/ramadanUtils'
 import { loadSettings, saveSettings } from './utils/api'
@@ -38,6 +39,12 @@ function App() {
   const lat = prayerData?.location?.lat ?? location?.lat
   const lng = prayerData?.location?.lng ?? location?.lng
   const { direction: qiblaDirection, loading: qiblaLoading } = useQibla(lat, lng)
+  const {
+    heading: deviceHeading,
+    permissionState,
+    requestPermission,
+    isLive: compassLive,
+  } = useDeviceHeading()
 
   const use24Hour = settings.timeFormat === '24'
   const nextPrayer = prayerData?.timings ? getNextPrayer(prayerData.timings) : null
@@ -197,7 +204,15 @@ function App() {
           <RamadanBanner timings={prayerData.timings} use24Hour={use24Hour} isDark={isDark} />
         )}
 
-        <QiblaCompass direction={qiblaDirection} loading={qiblaLoading} isDark={isDark} />
+        <QiblaCompass
+          direction={qiblaDirection}
+          heading={deviceHeading}
+          loading={qiblaLoading}
+          isDark={isDark}
+          permissionState={permissionState}
+          onRequestPermission={requestPermission}
+          isLive={compassLive}
+        />
 
         <FavoriteCities
           favorites={favorites}
