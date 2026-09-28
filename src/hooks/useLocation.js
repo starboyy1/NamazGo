@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { reverseGeocode } from '../utils/api'
 
 export const useLocation = () => {
   const [location, setLocation] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
   const detectLocation = useCallback(async () => {
@@ -26,7 +26,7 @@ export const useLocation = () => {
             setLocation(loc)
             setLoading(false)
             resolve(loc)
-          } catch (err) {
+          } catch {
             const loc = {
               lat: position.coords.latitude,
               lng: position.coords.longitude,
@@ -48,10 +48,6 @@ export const useLocation = () => {
       )
     })
   }, [])
-
-  useEffect(() => {
-    detectLocation()
-  }, [detectLocation])
 
   return { location, loading, error, detectLocation, setLocation }
 }

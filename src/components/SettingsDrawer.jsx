@@ -1,11 +1,24 @@
+import { useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { HiXMark } from 'react-icons/hi2'
 import { calculationMethods } from '../data/prayers'
 import { defaultSettings } from '../utils/api'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
-export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, isDark }) {
+export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, isDark, onEnableNotifications }) {
+  const panelRef = useRef(null)
+  useFocusTrap(isOpen, onClose, panelRef)
+
   const update = (key, value) => {
     onUpdate({ ...settings, [key]: value })
+  }
+
+  const handleReminderChange = async (value) => {
+    const minutes = Number(value)
+    update('notificationMinutes', minutes)
+    if (minutes > 0 && onEnableNotifications) {
+      await onEnableNotifications()
+    }
   }
 
   const handleReset = () => {
@@ -22,8 +35,13 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, is
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
             onClick={onClose}
+            aria-hidden="true"
           />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-drawer-title"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -34,20 +52,31 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, is
           >
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className={`font-amiri text-2xl ${isDark ? 'text-gray-100' : 'text-gray-900'}`}>
+                <h2
+                  id="settings-drawer-title"
+                  className={`font-amiri text-2xl ${isDark ? 'text-gray-100' : 'text-gray-900'}`}
+                >
                   Settings
                 </h2>
-                <button onClick={onClose} className="p-2 rounded-xl hover:bg-gold/10">
+                <button
+                  onClick={onClose}
+                  className="p-2 rounded-xl hover:bg-gold/10"
+                  aria-label="Close settings"
+                >
                   <HiXMark className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`} />
                 </button>
               </div>
 
               <div className="space-y-6">
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <label
+                    htmlFor="calc-method"
+                    className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                  >
                     Calculation Method
                   </label>
                   <select
+                    id="calc-method"
                     value={settings.method}
                     onChange={(e) => update('method', Number(e.target.value))}
                     className={`w-full px-4 py-3 rounded-xl border text-sm outline-none focus:border-gold/50 ${
@@ -65,10 +94,14 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, is
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <label
+                    htmlFor="asr-school"
+                    className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                  >
                     Asr Juristic Method
                   </label>
                   <select
+                    id="asr-school"
                     value={settings.school}
                     onChange={(e) => update('school', Number(e.target.value))}
                     className={`w-full px-4 py-3 rounded-xl border text-sm outline-none focus:border-gold/50 ${
@@ -83,14 +116,16 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, is
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <span className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                     Time Format
-                  </label>
-                  <div className="flex gap-2">
+                  </span>
+                  <div className="flex gap-2" role="group" aria-label="Time format">
                     {['12', '24'].map((fmt) => (
                       <button
                         key={fmt}
+                        type="button"
                         onClick={() => update('timeFormat', fmt)}
+                        aria-pressed={settings.timeFormat === fmt}
                         className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
                           settings.timeFormat === fmt
                             ? 'bg-gold/20 border border-gold/40 text-gold'
@@ -106,12 +141,16 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, is
                 </div>
 
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <label
+                    htmlFor="prayer-reminder"
+                    className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                  >
                     Prayer Reminder
                   </label>
                   <select
+                    id="prayer-reminder"
                     value={settings.notificationMinutes}
-                    onChange={(e) => update('notificationMinutes', Number(e.target.value))}
+                    onChange={(e) => handleReminderChange(e.target.value)}
                     className={`w-full px-4 py-3 rounded-xl border text-sm outline-none focus:border-gold/50 ${
                       isDark
                         ? 'bg-dark-bg border-dark-border text-gray-300'
@@ -123,9 +162,13 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onUpdate, is
                     <option value={10}>10 minutes before</option>
                     <option value={15}>15 minutes before</option>
                   </select>
+                  <p className={`mt-2 text-xs ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
+                    Reminders work while NamazGo is open in a browser tab.
+                  </p>
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleReset}
                   className={`w-full py-3 rounded-xl text-sm border transition-all ${
                     isDark

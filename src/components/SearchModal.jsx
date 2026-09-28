@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { HiXMark, HiMagnifyingGlass, HiClock } from 'react-icons/hi2'
-import { popularCities } from '../data/cities'
+import { featuredCities } from '../data/cities'
 import { searchCities } from '../utils/api'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 const RECENT_KEY = 'namazgo-recent-searches'
 
@@ -25,6 +26,9 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
   const [searching, setSearching] = useState(false)
   const [recent, setRecent] = useState(loadRecent)
   const inputRef = useRef(null)
+  const panelRef = useRef(null)
+
+  useFocusTrap(isOpen, onClose, panelRef)
 
   useEffect(() => {
     if (isOpen) {
@@ -54,8 +58,9 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
     const entry = {
       city: item.city || item.name,
       country: item.country || item.countryCode,
-      countryCode: item.countryCode || '',
-      display: item.display || `${item.name || item.city}, ${item.country}`,
+      countryCode: item.countryCode || item.country || '',
+      countryName: item.countryName || item.country || '',
+      display: item.display || `${item.name || item.city}, ${item.countryName || item.country}`,
       lat: item.lat,
       lng: item.lng,
     }
@@ -82,8 +87,13 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
             onClick={onClose}
+            aria-hidden="true"
           />
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="search-modal-title"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -95,10 +105,17 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
               }`}
             >
               <div className="flex items-center justify-between mb-4">
-                <h2 className={`font-amiri text-xl ${isDark ? 'text-gray-100' : 'text-gray-900'}`}>
+                <h2
+                  id="search-modal-title"
+                  className={`font-amiri text-xl ${isDark ? 'text-gray-100' : 'text-gray-900'}`}
+                >
                   Search City
                 </h2>
-                <button onClick={onClose} className="p-1 rounded-lg hover:bg-gold/10">
+                <button
+                  onClick={onClose}
+                  className="p-2 rounded-lg hover:bg-gold/10"
+                  aria-label="Close search"
+                >
                   <HiXMark className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`} />
                 </button>
               </div>
@@ -108,13 +125,14 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
                   isDark ? 'border-dark-border bg-dark-bg/50' : 'border-green-islam/20 bg-light-bg/50'
                 }`}
               >
-                <HiMagnifyingGlass className={isDark ? 'text-gray-400' : 'text-gray-500'} />
+                <HiMagnifyingGlass className={isDark ? 'text-gray-400' : 'text-gray-500'} aria-hidden />
                 <input
                   ref={inputRef}
-                  type="text"
+                  type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Type city name..."
+                  aria-label="Search for a city"
                   className={`flex-1 bg-transparent outline-none text-sm ${
                     isDark ? 'text-gray-100 placeholder:text-gray-500' : 'text-gray-900 placeholder:text-gray-400'
                   }`}
@@ -122,18 +140,19 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
               </div>
 
               {searching && (
-                <p className={`text-sm text-center py-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p className={`text-sm text-center py-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} role="status">
                   Searching...
                 </p>
               )}
 
               {results.length > 0 && (
-                <div className="mb-4 max-h-48 overflow-y-auto">
+                <div className="mb-4 max-h-48 overflow-y-auto" role="listbox" aria-label="Search results">
                   {results.map((item, i) => (
                     <button
-                      key={i}
+                      key={`${item.lat}-${item.lng}-${i}`}
+                      role="option"
                       onClick={() => handleSelect(item)}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                      className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors ${
                         isDark ? 'hover:bg-gold/10 text-gray-300' : 'hover:bg-green-islam/10 text-gray-700'
                       }`}
                     >
@@ -146,7 +165,7 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
               {recent.length > 0 && !query && (
                 <div className="mb-4">
                   <div className="flex items-center gap-1 mb-2">
-                    <HiClock className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-400'}`} />
+                    <HiClock className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-400'}`} aria-hidden />
                     <p className={`text-xs uppercase tracking-wider ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
                       Recent
                     </p>
@@ -154,9 +173,9 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
                   <div className="flex flex-wrap gap-2">
                     {recent.map((item, i) => (
                       <button
-                        key={i}
+                        key={`${item.city}-${i}`}
                         onClick={() => handleSelect(item)}
-                        className={`px-3 py-1.5 rounded-full text-xs ${
+                        className={`px-3 py-2 rounded-lg text-xs ${
                           isDark
                             ? 'bg-dark-bg border border-dark-border text-gray-400 hover:border-gold/30'
                             : 'bg-light-bg border border-green-islam/20 text-gray-600 hover:border-green-islam/40'
@@ -174,11 +193,11 @@ export default function SearchModal({ isOpen, onClose, onSelectCity, onSelectCoo
                   Popular Cities
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {popularCities.map((city) => (
+                  {featuredCities.map((city) => (
                     <button
                       key={city.city}
                       onClick={() => handleSelect(city)}
-                      className={`px-3 py-1.5 rounded-full text-xs transition-all ${
+                      className={`px-3 py-2 rounded-lg text-xs transition-all ${
                         isDark
                           ? 'bg-dark-bg border border-dark-border text-gray-400 hover:border-gold/30 hover:text-gold'
                           : 'bg-light-bg border border-green-islam/20 text-gray-600 hover:border-green-islam/40'

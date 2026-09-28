@@ -26,7 +26,7 @@ export default {
       },
       fontFamily: {
         amiri: ['Amiri', 'serif'],
-        inter: ['Inter', 'sans-serif'],
+        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       animation: {

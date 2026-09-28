@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { HiMoon, HiSun, HiCog6Tooth, HiArrowDownTray } from 'react-icons/hi2'
 
 export default function Navbar({ isDark, onToggleTheme, onOpenSettings, onInstall, canInstall }) {
@@ -29,10 +30,10 @@ export default function Navbar({ isDark, onToggleTheme, onOpenSettings, onInstal
       }`}
     >
       <div className="max-w-2xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <HiMoon className="text-gold text-2xl" />
+        <Link to="/" className="flex items-center gap-2 group" aria-label="NamazGo home">
+          <HiMoon className="text-gold text-2xl group-hover:scale-110 transition-transform" aria-hidden />
           <span className="font-amiri text-2xl font-bold gold-gradient-text">NamazGo</span>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-2">
           {canInstall !== false && deferredPrompt && (

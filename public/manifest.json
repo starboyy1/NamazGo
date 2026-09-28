@@ -1,7 +1,7 @@
 {
   "name": "NamazGo — Global Prayer Times",
   "short_name": "NamazGo",
-  "description": "Prayer times for every Muslim, everywhere in the world.",
+  "description": "Accurate prayer times, Qibla compass, and Ramadan Sehri & Iftar for every city worldwide.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0D1117",

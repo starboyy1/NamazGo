@@ -51,10 +51,15 @@ export const getQiblaDirection = async (lat, lng) => {
   return json.data.direction
 }
 
+const NOMINATIM_HEADERS = {
+  'Accept-Language': 'en',
+  Accept: 'application/json',
+}
+
 export const reverseGeocode = async (lat, lng) => {
   const response = await fetch(
     `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
-    { headers: { 'Accept-Language': 'en' } }
+    { headers: NOMINATIM_HEADERS }
   )
   if (!response.ok) throw new Error('Failed to reverse geocode')
   const data = await response.json()
@@ -75,7 +80,7 @@ export const searchCities = async (query) => {
   if (!query || query.length < 2) return []
   const response = await fetch(
     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=8&featuretype=city`,
-    { headers: { 'Accept-Language': 'en' } }
+    { headers: NOMINATIM_HEADERS }
   )
   if (!response.ok) return []
   const results = await response.json()
